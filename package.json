@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@mui/material": "^7.3.2",
+    "@mui/x-date-pickers": "^8.11.3",
+    "date-fns": "^4.1.0",
+    "dayjs": "^1.11.18",
+    "jalali-moment": "^3.3.11",
+    "jalaliday": "^3.1.1"
+  }
+}
