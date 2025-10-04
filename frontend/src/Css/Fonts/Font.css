@@ -1,0 +1,16 @@
+@font-face {
+  font-family: "IRANSans";
+  src: url("./IRANSansX-VF[@mimvid].woff2") format("woff2"),
+    url("./IRANSansX-VF[@mimvid].woff") format("woff"),
+    url("./IRANSansX-VF[@mimvid].ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Pinar";
+  src: url("./Pinar-VF[@mimvid].woff2") format("woff2"),
+    url("./Pinar-VF[@mimvid].woff") format("woff"),
+    url("./Pinar-VF[@mimvid].ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
