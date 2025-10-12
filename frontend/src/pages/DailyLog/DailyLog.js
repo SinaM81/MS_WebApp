@@ -9,7 +9,6 @@ import {
   FormControlLabel,
   Checkbox,
 } from "@mui/material";
-import BirthDateInput from "../../Css/Components/BirthDateInput";
 import api from "../../Services/api";
 
 export default function DailyLog() {
@@ -40,29 +39,39 @@ export default function DailyLog() {
   };
 
   const handleSubmit = async () => {
+    const patientId = localStorage.getItem("patient_id");
+
+    if (!patientId) {
+      alert("شناسه بیمار پیدا نشد. لطفاً دوباره وارد شوید.");
+      return;
+    }
+
+    if (!formData.mood) {
+      alert("خلق‌وخو را انتخاب کنید.");
+      return;
+    }
+
     try {
+      const today = new Date().toISOString().split("T")[0];
       const payload = {
         ...formData,
-        patient: localStorage.getItem("patient_id"), // از Auth گرفته می‌شود
+        log_date: formData.log_date || today,
+        patient: Number(patientId),
       };
-      const res = await api.post("/daily-logs/", payload);
-      console.log("Saved:", res.data);
+
+      console.log("Payload sent:", payload);
+
+      const res = await api.post("/daily_logs/", payload);
       alert("گزارش روزانه با موفقیت ثبت شد");
+      console.log("Saved:", res.data);
     } catch (err) {
-      console.error(err);
+      console.error("خطا در ذخیره گزارش:", err.response?.data || err.message);
       alert("خطا در ذخیره گزارش");
     }
   };
 
   return (
     <Box sx={{ p: 2 }}>
-      <BirthDateInput
-        label="تاریخ ثبت"
-        name="log_date"
-        value={formData.log_date}
-        onChange={handleChange}
-      />
-
       <TextField
         select
         fullWidth

@@ -2,28 +2,35 @@ import { Box, Button, TextField, Typography } from "@mui/material";
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../Contexts/AuthContext";
 
 export default function Register() {
   const [formData, setFormData] = useState({ phone_number: "", password: "" });
   const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const auth = useAuth(); // دسترسی به مرکز فرماندهی
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      await axios.post("http://localhost:8000/api/register/", formData);
-      const res = await axios.post(
-        "http://localhost:8000/api/login/",
-        formData
-      );
-      localStorage.setItem("access_token", res.data.access);
-      localStorage.setItem("refresh_token", res.data.refresh);
+    setError("");
 
+    try {
+      // مرحله ۱: ثبت نام
+      await axios.post("http://localhost:8000/api/register/", formData);
+
+      // مرحله ۲: لاگین خودکار
+      const loggedInUser = await auth.login(
+        formData.phone_number,
+        formData.password
+      );
+
+      // بعد از ثبت‌نام، پروفایل قطعا ناقص است، پس مستقیم به صفحه تکمیل پروفایل می‌رویم
       navigate("/complete-profile");
     } catch (err) {
-      alert("ثبت نام ناموفق");
+      setError("ثبت‌نام ناموفق بود. ممکن است این شماره قبلا ثبت شده باشد.");
       console.error(err);
     }
   };

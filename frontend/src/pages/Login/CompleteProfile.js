@@ -45,7 +45,7 @@ export default function CompleteProfile() {
     }
 
     try {
-      const response = await api.patch("update-profile/", formData, {
+      const response = await api.patch("/update-profile/", formData, {
         headers: {
           Authorization: `Bearer ${token}`, // اینترسپتور در api.js خودش نگه‌داری می‌کند
         },

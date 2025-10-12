@@ -25,7 +25,8 @@ class Medication(models.Model):
 
 class MedicationReminder(models.Model):
     medication = models.ForeignKey(Medication, on_delete=models.CASCADE, related_name="reminders")
-    reminder_time = models.TimeField()
+    reminder_time = models.DateTimeField()  # 🔹 بهتر از TimeField، چون هر یادآور برای تاریخ خاصی هست
+    is_sent = models.BooleanField(default=False)  # 🔹 برای کنترل ارسال نوتیف
     is_active = models.BooleanField(default=True)
 
     def __str__(self):

@@ -10,19 +10,29 @@ import createCache from "@emotion/cache";
 import rtlPlugin from "stylis-plugin-rtl";
 import { prefixer } from "stylis";
 import { CssBaseline } from "@mui/material";
+import { AuthProvider } from "./Contexts/AuthContext";
+import { BrowserRouter } from "react-router-dom"; // <--- این خط اضافه شد
+
 const cacheRTL = createCache({
   key: "mui-rtl",
   stylisPlugins: [prefixer, rtlPlugin],
 });
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
+
 root.render(
-  <CacheProvider value={cacheRTL}>
-    <ThemeProvider theme={theme}>
-      <React.StrictMode>
+  <React.StrictMode>
+    <CacheProvider value={cacheRTL}>
+      <ThemeProvider theme={theme}>
         <CssBaseline />
-        <App />
-      </React.StrictMode>
-    </ThemeProvider>
-  </CacheProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </BrowserRouter>
+      </ThemeProvider>
+    </CacheProvider>
+  </React.StrictMode>
 );
+
 reportWebVitals();

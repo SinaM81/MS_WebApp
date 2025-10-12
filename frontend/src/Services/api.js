@@ -6,6 +6,11 @@ const api = axios.create({
   baseURL: "http://localhost:8000/api/",
 });
 
+// ست کردن هدر پیش‌فرض اگر توکن موجود است
+const token = localStorage.getItem("access_token");
+if (token) {
+  api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+}
 // اینترسپتور مدیریت 401 و رفرش توکن
 api.interceptors.response.use(
   (response) => response,
