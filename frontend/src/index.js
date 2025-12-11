@@ -11,7 +11,9 @@ import rtlPlugin from "stylis-plugin-rtl";
 import { prefixer } from "stylis";
 import { CssBaseline } from "@mui/material";
 import { AuthProvider } from "./Contexts/AuthContext";
-import { BrowserRouter } from "react-router-dom"; // <--- این خط اضافه شد
+import { BrowserRouter } from "react-router-dom";
+// ✅ اضافه کردن import صحیح
+import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
 
 const cacheRTL = createCache({
   key: "mui-rtl",
@@ -34,5 +36,25 @@ root.render(
     </CacheProvider>
   </React.StrictMode>
 );
+
+// ✅ استفاده صحیح از service worker
+serviceWorkerRegistration.register({
+  onSuccess: () => {
+    console.log("✅ اپلیکیشن برای استفاده آفلاین آماده است!");
+  },
+  onUpdate: (registration) => {
+    console.log("🔄 نسخه جدید در دسترس است!");
+    // می‌توانید اینجا به کاربر اطلاع دهید
+    const shouldUpdate = window.confirm(
+      "نسخه جدیدی موجود است. آیا می‌خواهید به‌روزرسانی کنید؟"
+    );
+    if (shouldUpdate) {
+      if (registration && registration.waiting) {
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+      window.location.reload();
+    }
+  },
+});
 
 reportWebVitals();

@@ -1,107 +1,293 @@
-import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+// components/Layout/Layout.jsx
+import { useState, useEffect } from "react";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
+  AppBar,
+  Toolbar,
+  Typography,
+  IconButton,
+  Badge,
+  Avatar,
+  Menu,
+  MenuItem,
+  Container,
+  Button,
+  Divider,
+  useMediaQuery,
+  useTheme,
   BottomNavigation,
   BottomNavigationAction,
   Paper,
-  useMediaQuery,
+  ListItemIcon,
 } from "@mui/material";
-import HomeIcon from "@mui/icons-material/Home";
-import ArticleIcon from "@mui/icons-material/Article";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import HealingIcon from "@mui/icons-material/Healing";
-import LocalPharmacyIcon from "@mui/icons-material/LocalPharmacy";
-import FeedbackIcon from "@mui/icons-material/Feedback";
+import {
+  Notifications as NotificationsIcon,
+  Logout as LogoutIcon,
+  Dashboard as DashboardIcon,
+  Assignment as AssignmentIcon,
+  Healing as HealingIcon,
+  LocalPharmacy as LocalPharmacyIcon,
+  Article as ArticleIcon,
+  Home as HomeIcon,
+} from "@mui/icons-material";
+import { useAuth } from "../Contexts/AuthContext";
+import { MS_COLORS } from "../utils/Constant";
 
-const links = [
+const navigationItems = [
   { path: "/", label: "خانه", icon: <HomeIcon /> },
-  { path: "/daily-log", label: "گزارش روزانه", icon: <CalendarMonthIcon /> },
+  { path: "/daily-log", label: "گزارش روزانه", icon: <AssignmentIcon /> },
   { path: "/therapy", label: "تراپی", icon: <HealingIcon /> },
   { path: "/medications", label: "داروها", icon: <LocalPharmacyIcon /> },
-  { path: "/feedback", label: "فیدبک", icon: <FeedbackIcon /> },
   { path: "/blogs", label: "وبلاگ", icon: <ArticleIcon /> },
 ];
 
-function MobilelayoutContent() {
-  const [value, setValue] = useState(0);
+export default function Layout() {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [notificationAnchor, setNotificationAnchor] = useState(null);
+  const [bottomNavValue, setBottomNavValue] = useState(0);
+
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-  return (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100vh" }}>
-      <Box sx={{ flex: 1, overflowY: "auto", pb: 7 }}>
-        <Outlet />
-      </Box>
-      <Paper
-        sx={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 1000 }}
-        elevation={3}
-      >
-        <BottomNavigation
-          value={value}
-          onChange={(event, newValue) => {
-            setValue(newValue);
-            navigate(links[newValue].path);
-          }}
-          showLabels
-        >
-          {links.map((link) => (
-            <BottomNavigationAction
-              key={link.path}
-              label={link.label}
-              icon={link.icon}
-            />
-          ))}
-        </BottomNavigation>
-      </Paper>
-    </Box>
-  );
-}
+  // Sync bottom navigation with current route
+  useEffect(() => {
+    const currentIndex = navigationItems.findIndex(
+      (item) => item.path === location.pathname
+    );
+    if (currentIndex !== -1) {
+      setBottomNavValue(currentIndex);
+    }
+  }, [location.pathname]);
 
-function DesktopLayoutContent() {
+  const handleProfileMenuOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleNotificationOpen = (event) => {
+    setNotificationAnchor(event.currentTarget);
+  };
+
+  const handleNotificationClose = () => {
+    setNotificationAnchor(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const handleBottomNavChange = (event, newValue) => {
+    setBottomNavValue(newValue);
+    navigate(navigationItems[newValue].path);
+  };
+
   return (
     <Box
       sx={{
         display: "flex",
         flexDirection: "column",
-        height: "100vh",
-        bgcolor: "#f5f5f5",
+        minHeight: "100vh",
+        bgcolor: "#f5f5f7",
       }}
     >
-      <Box
+      {/* AppBar */}
+      <AppBar
+        position="fixed"
+        elevation={0}
         sx={{
-          width: "100vw",
-          bgcolor: "primary.main",
-          color: "white",
-          p: 2,
-          display: "flex",
-          gap: 2,
+          bgcolor: "white",
+          borderBottom: "1px solid",
+          borderColor: "divider",
         }}
       >
-        {links.map((link) => (
-          <Box
-            key={link.path}
+        <Toolbar>
+          {/* Logo/Title - Always visible */}
+          <Typography
+            variant="h6"
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0.5,
-              cursor: "pointer",
-              "&:hover": { textDecoration: "underline" },
+              flexGrow: isMobile ? 1 : 0,
+              fontWeight: "bold",
+              color: MS_COLORS.primary,
+              fontSize: { xs: "1.1rem", md: "1.25rem" },
             }}
-            onClick={() => (window.location.href = link.path)}
           >
-            {link.icon}
-            {link.label}
-          </Box>
-        ))}
+            MS Mate
+          </Typography>
+
+          {/* Desktop Navigation - Hidden on mobile */}
+          {!isMobile && (
+            <Box sx={{ display: "flex", gap: 1, mx: 3 }}>
+              {navigationItems.map((item) => (
+                <Button
+                  key={item.path}
+                  startIcon={item.icon}
+                  onClick={() => navigate(item.path)}
+                  sx={{
+                    color:
+                      location.pathname === item.path
+                        ? MS_COLORS.primary
+                        : MS_COLORS.secondary,
+                    bgcolor:
+                      location.pathname === item.path
+                        ? MS_COLORS.primaryBg
+                        : "transparent",
+                    fontWeight:
+                      location.pathname === item.path ? "bold" : "normal",
+                    "&:hover": {
+                      bgcolor: MS_COLORS.primaryBg,
+                    },
+                  }}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Box>
+          )}
+
+          {!isMobile && <Box sx={{ flexGrow: 1 }} />}
+
+          {/* Notifications */}
+          <IconButton
+            onClick={handleNotificationOpen}
+            sx={{
+              color: MS_COLORS.secondary,
+              mr: 1,
+            }}
+          >
+            <Badge badgeContent={2} color="error">
+              <NotificationsIcon />
+            </Badge>
+          </IconButton>
+
+          {/* User Menu */}
+          <IconButton onClick={handleProfileMenuOpen}>
+            <Avatar
+              sx={{
+                bgcolor: MS_COLORS.primary,
+                width: { xs: 32, md: 35 },
+                height: { xs: 32, md: 35 },
+              }}
+            >
+              {user?.first_name?.charAt(0)}
+            </Avatar>
+          </IconButton>
+
+          {/* Profile Menu */}
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleMenuClose}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          >
+            <Box sx={{ px: 2, py: 1 }}>
+              <Typography variant="body2" fontWeight="bold">
+                {user?.first_name} {user?.last_name}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {user?.email}
+              </Typography>
+            </Box>
+            <Divider />
+            <MenuItem onClick={handleLogout}>
+              <ListItemIcon>
+                <LogoutIcon fontSize="small" color="error" />
+              </ListItemIcon>
+              <Typography color="error">خروج</Typography>
+            </MenuItem>
+          </Menu>
+
+          {/* Notifications Menu */}
+          <Menu
+            anchorEl={notificationAnchor}
+            open={Boolean(notificationAnchor)}
+            onClose={handleNotificationClose}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          >
+            <Box sx={{ p: 2, minWidth: 250 }}>
+              <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+                اعلان‌ها
+              </Typography>
+              <Divider sx={{ my: 1 }} />
+              <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+                یادآوری: زمان مصرف دارو
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+                آزمون جدید در دسترس است
+              </Typography>
+            </Box>
+          </Menu>
+        </Toolbar>
+      </AppBar>
+
+      {/* Main Content */}
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          pt: { xs: 7, md: 8 }, // Less padding on mobile
+          px: { xs: 1, sm: 2, md: 3 },
+          pb: { xs: 8, md: 3 }, // Extra padding bottom for mobile (for bottom nav)
+        }}
+      >
+        <Container maxWidth="xl">
+          <Outlet />
+        </Container>
       </Box>
-      <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
-        <Outlet />
-      </Box>
+
+      {/* Mobile Bottom Navigation */}
+      {isMobile && (
+        <Paper
+          sx={{
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            borderTop: "1px solid",
+            borderColor: "divider",
+          }}
+          elevation={3}
+        >
+          <BottomNavigation
+            showLabels
+            value={bottomNavValue}
+            onChange={handleBottomNavChange}
+            sx={{
+              "& .MuiBottomNavigationAction-root": {
+                minWidth: "auto",
+                padding: "6px 0",
+                color: MS_COLORS.secondary,
+                "&.Mui-selected": {
+                  color: MS_COLORS.primary,
+                },
+              },
+              "& .MuiBottomNavigationAction-label": {
+                fontSize: "0.7rem",
+                "&.Mui-selected": {
+                  fontSize: "0.75rem",
+                  fontWeight: "bold",
+                },
+              },
+            }}
+          >
+            {navigationItems.map((item, index) => (
+              <BottomNavigationAction
+                key={item.path}
+                label={item.label}
+                icon={item.icon}
+              />
+            ))}
+          </BottomNavigation>
+        </Paper>
+      )}
     </Box>
   );
-}
-
-export default function Layout() {
-  const isMobile = useMediaQuery("(max-width:900px)");
-  return isMobile ? <MobilelayoutContent /> : <DesktopLayoutContent />;
 }
