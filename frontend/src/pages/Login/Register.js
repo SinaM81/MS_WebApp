@@ -1,25 +1,26 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
-import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Contexts/AuthContext";
+import api from "../../Services/api";
 
 export default function Register() {
   const [formData, setFormData] = useState({ phone_number: "", password: "" });
   const navigate = useNavigate();
   const [error, setError] = useState("");
-  const auth = useAuth(); // دسترسی به مرکز فرماندهی
+  const auth = useAuth();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     try {
-      // مرحله ۱: ثبت نام
-      await axios.post("http://localhost:8000/api/register/", formData);
+      // ✅ استفاده از api مرکزی به جای axios مستقیم
+      await api.post("/register/", formData);
 
       // مرحله ۲: لاگین خودکار
       const loggedInUser = await auth.login(
@@ -27,13 +28,13 @@ export default function Register() {
         formData.password
       );
 
-      // بعد از ثبت‌نام، پروفایل قطعا ناقص است، پس مستقیم به صفحه تکمیل پروفایل می‌رویم
       navigate("/complete-profile");
     } catch (err) {
       setError("ثبت‌نام ناموفق بود. ممکن است این شماره قبلا ثبت شده باشد.");
       console.error(err);
     }
   };
+
   return (
     <Box
       component="form"
@@ -50,6 +51,11 @@ export default function Register() {
       <Typography variant="h5" textAlign="center">
         ثبت نام
       </Typography>
+      {error && (
+        <Typography color="error" textAlign="center">
+          {error}
+        </Typography>
+      )}
       <TextField
         label="شماره موبایل"
         type="tel"

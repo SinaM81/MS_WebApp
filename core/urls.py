@@ -8,7 +8,7 @@ from django.conf.urls.static import static
 # ===============================================================
 # Import Views
 # ===============================================================
-from blog.views import BlogViewSet
+from blog.views import BlogViewSet,CategoryViewSet  
 from patients.views import (
     RegisterView, 
     UpdateProfileView, 
@@ -33,6 +33,7 @@ from feedback.views import FeedbackViewSet
 # Router for ViewSets
 # ===============================================================
 router = routers.DefaultRouter()
+router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'blogs', BlogViewSet, basename='blog')
 router.register(r'daily_logs', DailyLogViewSet, basename='dailylog')
 router.register(r'medications', MedicationViewSet, basename='medication')
@@ -57,10 +58,7 @@ urlpatterns = [
     # === Include App URLs ===
     path('api/therapy/', include('therapy.urls')),
     path('api/exercises/', include('exercises.urls')),
-    
-    # === Blog Custom Routes ===
-    path('api/blogs/category/<slug:slug>/', BlogViewSet.as_view({'get': 'list'}), name='blog-category-list'),
-    
+
     # === Medication Dashboard ===
     path('api/medications/dashboard/', medication_dashboard, name='medication-dashboard'),
     

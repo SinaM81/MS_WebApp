@@ -1,9 +1,30 @@
 // src/services/api.js
 import axios from "axios";
 
+// ✅ استفاده از Environment Variable
+const getBaseURL = () => {
+  // اول چک کن env variable هست یا نه
+  if (process.env.REACT_APP_API_BASE_URL) {
+    return `${process.env.REACT_APP_API_BASE_URL}/api/`;
+  }
+
+  // برای development محلی
+  if (
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+  ) {
+    return "http://localhost:8000/api/";
+  }
+
+  // برای production - از همون دامنه استفاده کن
+  return `${window.location.origin}/api/`;
+};
+
+const API_BASE_URL = getBaseURL();
+
 // ساخت اینستنس axios
 const api = axios.create({
-  baseURL: "http://localhost:8000/api/",
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -41,10 +62,10 @@ api.interceptors.response.use(
 
       if (refresh) {
         try {
-          const { data } = await axios.post(
-            "http://localhost:8000/api/token/refresh/",
-            { refresh }
-          );
+          // ✅ استفاده از URL پویا برای refresh token
+          const refreshURL =
+            API_BASE_URL.replace("/api/", "") + "/api/token/refresh/";
+          const { data } = await axios.post(refreshURL, { refresh });
 
           // ذخیره توکن جدید
           localStorage.setItem("access_token", data.access);

@@ -1,60 +1,109 @@
-import { useEffect, useState } from "react";
-import api from "../../api";
-import { Box, List, ListItem, Typography } from "@mui/material";
-import theme from "../../Css/theme";
-import { Link } from "react-router-dom";
+// src/Components/Blog/BlogCategories.jsx
+import React, { useState, useEffect } from "react";
+import {
+  Box,
+  Typography,
+  Card,
+  CardMedia,
+  CardContent,
+  Grid,
+  Skeleton,
+} from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import blogService from "../../Services/blogService";
 
-export default function BlogCategories() {
-  const [blogs, setBlogs] = useState([]);
+const BlogCategories = () => {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
+
   useEffect(() => {
-    api
-      .get("/blogs/")
-      .then((res) => {
-        setBlogs(res.data);
-      })
-      .catch((err) => console.error("Error fetching blogs"));
+    const fetchCategories = async () => {
+      try {
+        setLoading(true);
+        const data = await blogService.getCategories(); // ✅ صحیح
+        // اگه paginated هست:
+        setCategories(data.results || data);
+      } catch (err) {
+        console.error("Error fetching categories:", err);
+        setError("خطا در بارگذاری دسته‌بندی‌ها");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCategories();
   }, []);
+
+  const handleCategoryClick = (slug) => {
+    navigate(`/blogs/${slug}`);
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ p: 2 }}>
+        <Grid container spacing={2}>
+          {[1, 2, 3, 4].map((item) => (
+            <Grid item xs={6} sm={4} md={3} key={item}>
+              <Skeleton
+                variant="rectangular"
+                height={150}
+                sx={{ borderRadius: 2 }}
+              />
+              <Skeleton variant="text" sx={{ mt: 1 }} />
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ p: 2, textAlign: "center" }}>
+        <Typography color="error">{error}</Typography>
+      </Box>
+    );
+  }
+
   return (
-    <Box component="div" sx={{ gap: 4 }}>
-      <Typography variant="h1" sx={{ paddingLeft: 4, paddingTop: 2 }}>
-        بلاگ
+    <Box sx={{ p: 2 }}>
+      <Typography variant="h5" sx={{ mb: 2, fontWeight: "bold" }}>
+        دسته‌بندی مقالات
       </Typography>
-      <List
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "1fr",
-          gap: 2,
-          p: 2,
-          [theme.breakpoints.up("sm")]: {
-            gridTemplateColumns: "1fr 1fr",
-          },
-          [theme.breakpoints.up("md")]: {
-            gridTemplateColumns: "1fr 1fr 1fr",
-          },
-        }}
-      >
-        {blogs.map((blog) => (
-          <ListItem
-            key={blog.category}
-            component={Link}
-            to={`/blogs/${blog.category_slug}`}
-            sx={{
-              boxShadow: 2,
-              display: "flex",
-              flexDirection: "column",
-              borderRadius: 2,
-            }}
-          >
-            <Box component="img" src={blog.cover_image} />
-            <Typography variant="h2" sx={{ py: 3 }}>
-              {blog.category_name}
-            </Typography>
-            <Typography variant="body1" sx={{ py: 1 }}>
-              لورم اسپیوم
-            </Typography>
-          </ListItem>
+      <Grid container spacing={2}>
+        {categories.map((category) => (
+          <Grid item xs={6} sm={4} md={3} key={category.id}>
+            <Card
+              sx={{
+                cursor: "pointer",
+                borderRadius: 2,
+                transition: "transform 0.2s",
+                "&:hover": { transform: "scale(1.02)" },
+              }}
+              onClick={() => handleCategoryClick(category.slug)}
+            >
+              <CardMedia
+                component="img"
+                height="120"
+                image={category.cover_image || "/default-category.jpg"}
+                alt={category.name}
+                sx={{ objectFit: "cover" }}
+              />
+              <CardContent sx={{ p: 1.5 }}>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {category.name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {category.blog_count} مقاله
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
         ))}
-      </List>
+      </Grid>
     </Box>
   );
-}
+};
+
+export default BlogCategories;

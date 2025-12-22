@@ -288,7 +288,7 @@ const MedicationReminder = () => {
 
   const getAvatarColor = (index) => {
     const colors = [
-      "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+      MS_GRADIENTS.mental,
       "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
       "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
       "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
@@ -394,9 +394,9 @@ const MedicationReminder = () => {
             mt: 1,
             borderRadius: 2,
             px: 3,
-            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            background: MS_GRADIENTS.mental,
             "&:hover": {
-              background: "linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%)",
+              background: MS_GRADIENTS.mental,
             },
           }}
         >
@@ -426,9 +426,7 @@ const MedicationReminder = () => {
       ───────────────────────────────────────────────────────── */}
       <Box
         sx={{
-          background:
-            MS_GRADIENTS?.primary ||
-            "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          background: MS_GRADIENTS?.primary || MS_GRADIENTS.hero,
           p: 2,
           color: "white",
         }}
